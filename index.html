@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LA Speed Cameras</title>
+
+  <!-- Leaflet's stylesheet (makes the map tiles and controls look right) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+  <!-- Our own styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>LA Speed Cameras</h1>
+    <!-- app.js fills this in once the cameras have loaded -->
+    <p id="summary">Loading cameras...</p>
+    <!-- What the pin colors mean -->
+    <ul class="legend">
+      <li><span class="dot active"></span>Active</li>
+      <li><span class="dot planned"></span>Under construction</li>
+      <li><span class="dot estimated"></span>Dashed = estimated location</li>
+    </ul>
+  </header>
+
+  <!-- The map will be drawn inside this empty box -->
+  <div id="map"></div>
+
+  <div class="start-bar">
+    <button id="start-drive" type="button" disabled>Start Drive</button>
+    <button id="start-simulation" type="button" disabled>Simulate drive</button>
+    <div id="voice-picker">
+      <label for="voice-menu">Voice</label>
+      <select id="voice-menu"></select>
+      <button id="preview-voice" type="button">Preview</button>
+    </div>
+    <p id="start-message" role="status"></p>
+  </div>
+
+  <!-- The driving screen. It stays hidden until you tap Start Drive. -->
+  <section id="drive" hidden>
+    <div class="readout">
+      <span class="label">Your speed</span>
+      <span class="value" id="my-speed">--</span>
+      <span class="unit">mph</span>
+    </div>
+    <div class="readout sign">
+      <span class="label">Speed limit</span>
+      <span class="value" id="camera-limit">--</span>
+      <span class="unit">at camera</span>
+    </div>
+    <div class="readout">
+      <span class="label">Camera in</span>
+      <span class="value" id="camera-distance">--</span>
+      <span class="unit" id="camera-unit"></span>
+    </div>
+    <!-- Only shown during a simulated drive -->
+    <div id="simulation-controls" hidden>
+      <strong>SIMULATION</strong>
+      <button id="slower" type="button" aria-label="5 mph slower">&minus;5</button>
+      <span id="simulated-speed">45 mph</span>
+      <button id="faster" type="button" aria-label="5 mph faster">+5</button>
+    </div>
+    <footer>
+      <p id="drive-status">Waiting for GPS...</p>
+      <button id="end-drive" type="button">End</button>
+    </footer>
+  </section>
+
+  <!-- Leaflet's JavaScript library -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Our own code (must come after Leaflet so it can use it) -->
+  <script src="app.js"></script>
+
+  <!-- Voice and beep warnings, and the menu for choosing a voice -->
+  <script src="alerts.js"></script>
+  <script src="voice.js"></script>
+
+  <!-- The driving screen (must come after app.js, which loads the cameras) -->
+  <script src="drive.js"></script>
+
+  <!-- The fake GPS for testing without driving -->
+  <script src="simulate.js"></script>
+</body>
+</html>
