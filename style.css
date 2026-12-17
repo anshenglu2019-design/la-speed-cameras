@@ -103,7 +103,7 @@ header h1 {
   cursor: pointer;
 }
 
-#voice-picker {
+.setting {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -112,12 +112,12 @@ header h1 {
   margin: 12px auto 0;
 }
 
-#voice-picker[hidden] {
+.setting[hidden] {
   display: none;
 }
 
 /* 16px text stops iPhones from zooming in when the menu is tapped */
-#voice-menu,
+.setting select,
 #preview-voice {
   padding: 10px;
   border: 1px solid #ffffff;
@@ -126,7 +126,7 @@ header h1 {
   font-size: 16px;
 }
 
-#voice-menu {
+.setting select {
   flex: 1;
   min-width: 0;
   background: #ffffff;
@@ -143,6 +143,18 @@ header h1 {
 #start-simulation:disabled {
   opacity: 0.5;
   cursor: default;
+}
+
+.setting label {
+  flex: 0 0 7.5em;
+  text-align: left;
+}
+
+.disclaimer {
+  max-width: 480px;
+  margin: 12px auto 0;
+  font-size: 0.875rem;
+  opacity: 0.85;
 }
 
 #start-message {

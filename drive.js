@@ -7,6 +7,7 @@ const MAX_HEADING_DIFFERENCE = 50; // degrees between my direction and the road'
 const POOR_ACCURACY = 100; // meters; worse than this and we can't tell which road we're on
 const GPS_LOST_AFTER = 6000; // milliseconds without a new position
 const HERE_RADIUS = 120; // meters; keep showing the camera this long after its point
+const MAX_BELIEVABLE_SPEED = 120 / MPH_PER_MPS; // faster than 120 mph means the GPS glitched
 
 // ---------- Math helpers ----------
 
@@ -103,6 +104,12 @@ function readMotion(coords, time) {
   let speed = Number.isFinite(coords.speed) && coords.speed >= 0 ? coords.speed : null;
   const gpsHeading = Number.isFinite(coords.heading) && coords.heading >= 0 ? coords.heading : null;
 
+  // The phone itself reported an impossible speed: ignore it and start measuring again
+  if (speed !== null && speed > MAX_BELIEVABLE_SPEED) {
+    speed = null;
+    trip.anchor = null;
+  }
+
   if (trip.anchor === null) {
     trip.anchor = { position, time };
   } else {
@@ -110,7 +117,10 @@ function readMotion(coords, time) {
     const moved = distanceBetween(trip.anchor.position, position);
     const movedEnough = moved >= Math.max(10, coords.accuracy / 2);
 
-    if (seconds >= 1 && (movedEnough || seconds >= 3)) {
+    if (seconds >= 1 && (movedEnough || seconds >= 3) && moved / seconds > MAX_BELIEVABLE_SPEED) {
+      // The position jumped, which no car can do. Ignore it and start measuring again from here.
+      trip.anchor = { position, time };
+    } else if (seconds >= 1 && (movedEnough || seconds >= 3)) {
       trip.computedSpeed = movedEnough ? moved / seconds : 0;
       if (movedEnough && gpsHeading === null) {
         trip.heading = headingBetween(trip.anchor.position, position);
@@ -142,7 +152,7 @@ function onPosition(event) {
 
   let next = null;
   if (trip.heading !== null) {
-    next = findNextCamera(cameras, approaches, position, trip.heading, coords.accuracy);
+    next = findNextCamera(trip.cameras, approaches, position, trip.heading, coords.accuracy);
   }
 
   // LADOT gives one point per camera pair, and the real camera can be a little
@@ -167,7 +177,7 @@ function onPosition(event) {
 
 // Cameras more than a mile behind can warn again if I come back later
 function forgetFarAlerts(position) {
-  for (const camera of cameras) {
+  for (const camera of trip.cameras) {
     if (!trip.alertsGiven.has(camera.id)) continue;
     if (distanceBetween(position, [camera.lat, camera.lng]) > 2000) trip.alertsGiven.delete(camera.id);
   }
@@ -196,16 +206,17 @@ function formatDistance(meters) {
 
 function showDrive(speedMph, next) {
   const limit = next ? next.camera.speedLimit : null;
+  const planned = next?.camera.status === "planned";
   const [distance, unit] = next ? formatDistance(next.meters) : ["--", ""];
 
   el("my-speed").textContent = speedMph ?? "--";
-  el("my-speed").classList.toggle("over", limit !== null && speedMph !== null && speedMph > limit);
+  el("my-speed").classList.toggle("over", !planned && limit !== null && speedMph !== null && speedMph > limit);
   el("camera-limit").textContent = limit ?? "--";
   document.querySelector(".sign").classList.toggle("empty", limit === null);
   el("camera-distance").textContent = distance;
   el("camera-unit").textContent = unit;
 
-  if (next) el("drive-status").textContent = next.camera.street;
+  if (next) el("drive-status").textContent = next.camera.street + (planned ? " (under construction)" : "");
   else if (trip.heading === null) el("drive-status").textContent = "Start moving to find cameras";
   else el("drive-status").textContent = "No camera ahead within 1 mile";
 }
@@ -240,6 +251,26 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 
+// ---------- Setting: cameras under construction ----------
+
+// "skip" leaves them out of the drive; "announce" says one calm notice for each.
+// The choice is remembered on this device.
+const PLANNED_KEY = "speed-camera-planned";
+
+try {
+  if (localStorage.getItem(PLANNED_KEY) === "announce") el("planned-mode").value = "announce";
+} catch {
+  // Saving is blocked (private window, for example), so just use the default
+}
+
+el("planned-mode").addEventListener("change", () => {
+  try {
+    localStorage.setItem(PLANNED_KEY, el("planned-mode").value);
+  } catch {
+    console.warn("Could not save the setting.");
+  }
+});
+
 // ---------- Start and end ----------
 
 // "gps" is the phone's real GPS, or the fake one from simulate.js
@@ -250,8 +281,10 @@ function startDrive(gps) {
     return;
   }
 
+  const skipPlanned = el("planned-mode").value === "skip";
   trip = {
     gps,
+    cameras: skipPlanned ? cameras.filter((camera) => camera.status !== "planned") : cameras,
     lastFix: Date.now(),
     anchor: null,
     computedSpeed: null,
@@ -292,11 +325,19 @@ el("end-drive").addEventListener("click", endDrive);
 // The button works once the cameras and their roads have loaded
 async function prepareDrive() {
   try {
-    const response = await fetch("approaches.json");
-    if (!response.ok) throw new Error(`approaches.json: ${response.status}`);
-    approaches = await response.json();
-    cameras = await camerasReady;
-    if (cameras === null) return; // app.js already showed a message
+    const data = await camerasReady;
+    if (data === null) return; // app.js already showed a message
+    cameras = data.cameras;
+
+    if (TEST_MODE) {
+      // The practice file has its own roads, and the simulated route has none of its cameras
+      approaches = data.approaches;
+      el("start-simulation").hidden = true;
+    } else {
+      const response = await fetch("approaches.json");
+      if (!response.ok) throw new Error(`approaches.json: ${response.status}`);
+      approaches = await response.json();
+    }
     el("start-drive").disabled = false;
     el("start-simulation").disabled = false;
   } catch (error) {

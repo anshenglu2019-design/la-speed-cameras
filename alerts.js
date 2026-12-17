@@ -34,8 +34,20 @@ function chooseAlert(next, speed) {
   return null;
 }
 
+// Cameras under construction can't give tickets yet. When the "Announce once"
+// setting is on, they get one calm notice and no beep, at about 1,000 feet.
+const PLANNED_NOTICE_DISTANCE = 300; // meters
+
 // "given" remembers which warnings each camera already had, so none repeat
 function alertIfNeeded(next, speed, given) {
+  if (next.camera.status === "planned") {
+    if (next.meters <= PLANNED_NOTICE_DISTANCE && !given.has(next.camera.id)) {
+      given.set(next.camera.id, "planned");
+      say("Camera under construction ahead.");
+    }
+    return;
+  }
+
   const alert = chooseAlert(next, speed);
   if (alert === null) return;
 

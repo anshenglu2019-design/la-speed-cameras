@@ -30,11 +30,19 @@
   <div class="start-bar">
     <button id="start-drive" type="button" disabled>Start Drive</button>
     <button id="start-simulation" type="button" disabled>Simulate drive</button>
-    <div id="voice-picker">
+    <div id="voice-picker" class="setting">
       <label for="voice-menu">Voice</label>
       <select id="voice-menu"></select>
       <button id="preview-voice" type="button">Preview</button>
     </div>
+    <div class="setting">
+      <label for="planned-mode">Under construction</label>
+      <select id="planned-mode">
+        <option value="skip">Skip these cameras</option>
+        <option value="announce">Announce once, no beep</option>
+      </select>
+    </div>
+    <p class="disclaimer">Camera locations may be inaccurate. Always follow posted speed limits.</p>
     <p id="start-message" role="status"></p>
   </div>
 
