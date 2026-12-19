@@ -1,7 +1,7 @@
 // ===================== MAP KEY =====================
-// Paste your MapTiler API key between the quotes.
-// Until then, the map uses OpenStreetMap's own tiles.
-const MAPTILER_KEY = "PASTE_YOUR_MAPTILER_KEY_HERE";
+// The MapTiler API key. Visitors can see it, which is normal: MapTiler only
+// accepts it from the addresses allowed in its key settings.
+const MAPTILER_KEY = "ASFyuZzV7IAyYcJoGt3Q";
 // ===================================================
 
 // Add ?test to the end of the address to load the practice cameras in
