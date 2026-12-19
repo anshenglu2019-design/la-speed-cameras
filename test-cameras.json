@@ -1,6 +1,12 @@
 {
   "_note": "Practice cameras for test mode (add ?test to the address). These are NOT real cameras.",
   "asOf": "test",
-  "cameras": [],
-  "approaches": {}
+  "cameras": [
+    {"id": "P-1", "street": "Hamner Avenue", "from": "South of Limonite Avenue", "to": "Limonite Avenue", "lat": 33.97442, "lng": -117.55826, "speedLimit": 30, "status": "active", "officialStatus": "Practice", "estimated": false, "cameras": [{"direction": "NB"}], "note": "Practice camera, not real. The 30 mph limit is only for testing alerts; follow the posted signs."},
+    {"id": "P-2", "street": "Limonite Avenue", "from": "West of Hamner Avenue", "to": "Hamner Avenue", "lat": 33.97527, "lng": -117.55945, "speedLimit": 30, "status": "active", "officialStatus": "Practice", "estimated": false, "cameras": [{"direction": "EB"}], "note": "Practice camera, not real. The 30 mph limit is only for testing alerts; follow the posted signs."}
+  ],
+  "approaches": {
+    "P-1": [[[33.96017,-117.55835],[33.96074,-117.55835],[33.96076,-117.55835],[33.96085,-117.55835],[33.96095,-117.55835],[33.96097,-117.55835],[33.96153,-117.55833],[33.9619,-117.55833],[33.9636,-117.55836],[33.96436,-117.55834],[33.96437,-117.55834],[33.96448,-117.55834],[33.9646,-117.55834],[33.96462,-117.55834],[33.96545,-117.55833],[33.96745,-117.55834],[33.96799,-117.55834],[33.968,-117.55834],[33.96811,-117.55834],[33.96819,-117.55826],[33.96821,-117.55826],[33.97073,-117.55828],[33.9716,-117.55828],[33.97162,-117.55828],[33.97173,-117.55828],[33.97182,-117.55828],[33.97314,-117.55826],[33.97438,-117.55826],[33.97442,-117.55826]]],
+    "P-2": [[[33.97526,-117.57699],[33.97527,-117.57603],[33.97527,-117.5758],[33.97526,-117.57454],[33.97528,-117.57119],[33.97528,-117.56811],[33.97527,-117.56727],[33.97527,-117.56707],[33.97527,-117.56485],[33.97529,-117.56222],[33.97528,-117.56128],[33.97528,-117.56117],[33.97528,-117.56108],[33.97528,-117.55998],[33.97527,-117.55955],[33.97527,-117.55945]]]
+  }
 }
