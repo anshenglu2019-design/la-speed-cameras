@@ -103,6 +103,10 @@ header h1 {
   cursor: pointer;
 }
 
+#start-simulation[hidden] {
+  display: none;
+}
+
 .setting {
   display: flex;
   align-items: center;
